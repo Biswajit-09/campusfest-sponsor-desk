@@ -137,11 +137,12 @@ The cap on modeled wins explains why stronger assumptions add little in this see
 
 Campaign updates, budget/goal edits, receipt changes and tasks persist in browser storage. Changes recalculate the dashboard and inform subsequent queries. Distinct browser profiles and URLs hold separate demo copies. This build assumes one operator and has no shared database, sign-in, bank connection, or invoice aging. Dates, target values and campaign ownership are simulated, and capacity is a planning assumption rather than a live booking system.
 
-## Implementation and AI assistance
+## Project review and implementation
 
-- **Live application:** A browser-based dashboard built with HTML, CSS, and JavaScript and hosted on GitHub Pages. The live analyst uses rules and the dashboard's own calculations. The public demo works without an API key.
-- **Development support:** I used ChatGPT Plus with Codex Work Mode to generate the starter dashboard and analyst code and assist with query handling, tests, and documentation. The revisions reused the existing forecast and historical data parser. I checked the funnel calculations against the supplied workbook, ran the reviewer walkthrough, and identified chatbot questions that needed revisions.
-- **Other tools:** Python and openpyxl for workbook extraction, ReportLab for the strategy PDF, and Node.js for regression tests.
+I checked the funnel totals and forecast against the sponsor workbook, reviewed the dashboard code, and tested the reviewer walkthrough. I flagged chatbot answers that returned the base target for a stretch question or substituted a different metric. I prioritised the fixes, including clearer metric definitions, a confirmed budget-transfer preview, and tests using edited campaign data.
+
+- **Implementation:** HTML, CSS, and JavaScript for the dashboard on GitHub Pages, Python/openpyxl for workbook extraction, ReportLab for the slides, and Node.js for regression tests. The live analyst uses rule-based query handling and calculates answers from the dashboard data.
+- **AI assistance:** I used ChatGPT Plus with Codex Work Mode for initial code and drafts and for help implementing and testing revisions.
 
 ### Optional model integration
 
