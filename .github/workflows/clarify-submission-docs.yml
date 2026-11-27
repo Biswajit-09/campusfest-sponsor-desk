@@ -25,35 +25,44 @@ jobs:
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
           
-          section = "## Implementation and AI assistance\n\n- **Live application:** A browser-based dashboard built with HTML, CSS, and JavaScript and hosted on GitHub Pages. The live analyst uses rules and the dashboard's own calculations. The public demo works without an API key.\n- **Development support:** I used ChatGPT Plus with Codex Work Mode to generate the starter dashboard and analyst code and assist with query handling, tests, and documentation. The revisions reused the existing forecast and historical data parser. I checked the funnel calculations against the supplied workbook, ran the reviewer walkthrough, and identified chatbot questions that needed revisions.\n- **Other tools:** Python and openpyxl for workbook extraction, ReportLab for the strategy PDF, and Node.js for regression tests.\n\n### Optional model integration\n\nThe source includes a Vercel function (`api/interpret.mjs`) that can use the OpenAI Responses API to map unfamiliar questions to supported queries. The dashboard engine still computes the results. To enable it on Vercel, set `OPENAI_API_KEY` as a server-side environment variable. `OPENAI_MODEL` is optional and defaults to `gpt-4.1-mini`. API usage is billed separately. [Vercel Functions](https://vercel.com/docs/functions) · [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses)\n\n### Verification\n\nThe regression suite (`node tests/analyst.test.cjs`) passed checks for receipt and campaign edits, budget transfers, the cutoff, historical lookups, and unsupported questions. Browser checks covered stretch and cost answers after edits and transfer confirmation. Additional checks covered the public reviewer link, the three rendered slides, and the byte-identical workbook. The optional Vercel function was checked with a mocked response.\n"
+          marker = '## Implementation and AI assistance\n'
+          divider = '### Optional model integration\n'
+          intro = """## Project review and implementation
+          
+          I checked the funnel totals and forecast against the sponsor workbook, reviewed the dashboard code, and tested the reviewer walkthrough. I flagged chatbot answers that returned the base target for a stretch question or substituted a different metric. I prioritised the fixes, including clearer metric definitions, a confirmed budget-transfer preview, and tests using edited campaign data.
+          
+          - **Implementation:** HTML, CSS, and JavaScript for the dashboard on GitHub Pages, Python/openpyxl for workbook extraction, ReportLab for the slides, and Node.js for regression tests. The live analyst uses rule-based query handling and calculates answers from the dashboard data.
+          - **AI assistance:** I used ChatGPT Plus with Codex Work Mode for initial code and drafts and for help implementing and testing revisions.
+          
+          """
           
           def update(text):
-              marker = '## Tools used\n'
-              if text.count(marker) != 1:
-                  raise ValueError('Expected one existing tools disclosure')
-              start = text.index(marker)
-              if text.count('### Verification\n', start) != 1:
-                  raise ValueError('Expected one verification section')
-              return text[:start] + section
+              if text.count(marker) != 1 or text.count(divider) != 1:
+                  raise ValueError('Unexpected README section boundaries')
+              return text[:text.index(marker)] + intro + text[text.index(divider):]
           
-          readme = Path('README.md')
+          def update_zip(archive, output):
+              with ZipFile(archive) as old, ZipFile(output,'w', ZIP_DEFLATED) as new:
+                  for entry in old.namelist():
+                      data=old.read(entry)
+                      if entry=='README.md':
+                          data=update(data.decode('utf-8')).encode('utf-8')
+                      new.writestr(entry,data)
+              with ZipFile(archive) as old, ZipFile(output) as new:
+                  assert new.testzip() is None
+                  assert all(old.read(entry)==new.read(entry) for entry in old.namelist() if entry!='README.md')
+                  assert intro.encode() in new.read('README.md')
+          
+          readme=Path('README.md')
           readme.write_text(update(readme.read_text(encoding='utf-8')), encoding='utf-8')
-          archive_path = Path('submission/CampusFest_Sponsor_Desk.zip')
-          updated = archive_path.with_suffix('.updated.zip')
-          with ZipFile(archive_path) as prior, ZipFile(updated, 'w', ZIP_DEFLATED) as revised:
-              for entry in prior.namelist():
-                  data = prior.read(entry)
-                  if entry == 'README.md':
-                      data = update(data.decode('utf-8')).encode('utf-8')
-                  revised.writestr(entry, data)
-          with ZipFile(updated) as revised:
-              assert revised.testzip() is None
-              assert section.encode() in revised.read('README.md')
-          updated.replace(archive_path)
+          archive=Path('submission/CampusFest_Sponsor_Desk.zip')
+          updated=archive.with_suffix('.updated.zip')
+          update_zip(archive,updated)
+          updated.replace(archive)
           PYTHON
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- README.md submission/CampusFest_Sponsor_Desk.zip
           git diff --cached --check
-          git commit -m "Clarify AI assistance and live dashboard implementation"
+          git commit -m "Lead with candidate review and revision decisions"
           git push origin HEAD:main
