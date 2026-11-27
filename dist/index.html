@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="CampusFest sponsorship growth dashboard and analyst"><title>CampusFest | Sponsor Desk</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="mark">CF</div><div>CampusFest<small>Sponsor Desk</small></div></div>
+  <nav aria-label="Workspace"><button data-view="overview" aria-current="page">Growth overview</button><button data-view="campaigns">Campaigns &amp; receipts</button><button data-view="tasks">Execution board</button><button data-view="history">Historical data</button></nav>
+  <div class="sidebar-foot"><strong>Bengaluru</strong><br>Event · 10 April 2027<br>Simulated operating plan</div>
+</aside>
+<main><header class="page-head"><div><p class="eyebrow" id="eyebrow">SPONSORSHIP GROWTH</p><h1 id="title">Growth overview</h1></div><button class="primary" id="open-chat">Open analyst</button></header>
+<div id="content"></div></main>
+<aside class="chat" id="chat" hidden aria-label="Growth analyst"><header><div><strong>Growth Analyst</strong><small>Campaign data &amp; execution</small></div><button id="close-chat" aria-label="Close analyst">×</button></header><div id="thread" aria-live="polite"></div><div class="prompts" id="prompts"></div><form id="ask"><input id="question" required autocomplete="off" aria-label="Ask the analyst" placeholder="Ask about campaigns or historical data"><button class="primary">Ask</button></form></aside>
+<dialog id="editor"><form id="edit-form"><header><h2 id="edit-title"></h2><button type="button" data-close>Close</button></header><div id="fields"></div><p id="error" role="alert"></p><footer><button class="primary">Save changes</button></footer></form></dialog>
+<div id="notice" role="status"></div>
+<script src="history.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body></html>
